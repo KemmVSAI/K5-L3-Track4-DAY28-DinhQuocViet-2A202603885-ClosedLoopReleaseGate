@@ -1,0 +1,39 @@
+{
+  "valid_manifest_check": {
+    "valid": true,
+    "missing": []
+  },
+  "incomplete_manifest_check": {
+    "valid": false,
+    "missing": [
+      "calib_id"
+    ]
+  },
+  "gpu_rerun_comparison": {
+    "within_tol": true,
+    "max_abs_diff": 4e-05,
+    "mismatch_ratio": 0.0
+  },
+  "message_order_bug_comparison": {
+    "within_tol": false,
+    "max_abs_diff": 0.22,
+    "mismatch_ratio": 0.026667
+  },
+  "v1_mean_latency_ms": 18.482911,
+  "v2_mean_latency_ms": 26.987182,
+  "v1_frame_drop_rate": 0.0,
+  "v2_frame_drop_rate": 0.15,
+  "perception_slice_diff": {
+    "deltas": {
+      "day_clear": -0.008,
+      "day_occluded": -0.092,
+      "night_clear": 0.08,
+      "night_rain": 0.441
+    },
+    "min_delta": -0.092,
+    "regressed_slices": [
+      "day_occluded"
+    ],
+    "mean_delta": 0.10525
+  }
+}

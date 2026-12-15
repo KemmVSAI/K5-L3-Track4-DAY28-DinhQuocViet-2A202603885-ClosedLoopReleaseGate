@@ -16,7 +16,21 @@ def min_ttc(gaps_m: np.ndarray, ego_speeds: np.ndarray, lead_speeds: np.ndarray)
 
     Ví dụ: gap = [4.0, 3.0], ego = [2.0, 2.0], lead = [0.5, 0.5] -> v_close = 1.5 -> min_ttc = 3.0 / 1.5 = 2.0 s.
     """
-    raise NotImplementedError("TODO CP3: min_ttc")
+    gaps = np.asarray(gaps_m, dtype=float).ravel()
+    ego = np.asarray(ego_speeds, dtype=float).ravel()
+    lead = np.asarray(lead_speeds, dtype=float).ravel()
+    if gaps.size == 0:
+        return float("inf")
+    # Ca biên 1: đã va chạm (có thời điểm nào khoảng hở <= 0)
+    if np.any(gaps <= 0.0):
+        return 0.0
+    v_close = ego - lead
+    # Ca biên 2: không có thời điểm nào tiến lại gần
+    approaching = v_close > 1e-6
+    if not np.any(approaching):
+        return float("inf")
+    ttc = gaps[approaching] / v_close[approaching]
+    return float(np.min(ttc))
 
 
 def scenario_grid_coverage(
@@ -38,7 +52,18 @@ def scenario_grid_coverage(
         - "empty_cells"    : số ô chưa có sự kiện nào (cần dựng thêm bằng mô phỏng)
         - "coverage_ratio" : covered_cells / total_cells
     """
-    raise NotImplementedError("TODO CP3: scenario_grid_coverage")
+    pts = np.asarray(log_params, dtype=float)
+    if pts.ndim != 2 or pts.shape[1] != 2:
+        raise ValueError("log_params phải có dạng (N, 2) gồm (gap_m, speed_mps)")
+    hist, _, _ = np.histogram2d(pts[:, 0], pts[:, 1], bins=[gap_bins, speed_bins])
+    total_cells = int(len(gap_bins) - 1) * int(len(speed_bins) - 1)
+    covered_cells = int(np.count_nonzero(hist > 0))
+    return {
+        "total_cells": total_cells,
+        "covered_cells": covered_cells,
+        "empty_cells": total_cells - covered_cells,
+        "coverage_ratio": float(covered_cells / total_cells) if total_cells > 0 else 0.0,
+    }
 
 
 def compare_agent_modes(replay_episodes: list[dict], reactive_episodes: list[dict]) -> dict:
@@ -53,7 +78,24 @@ def compare_agent_modes(replay_episodes: list[dict], reactive_episodes: list[dic
         - "reactive_rear_collisions"     : số lượt có `rear_collision == True` ở chế độ reactive
         - "false_rear_collisions_removed": `replay_rear_collisions - reactive_rear_collisions`
     """
-    raise NotImplementedError("TODO CP3: compare_agent_modes")
+    if len(replay_episodes) != len(reactive_episodes):
+        raise ValueError("Hai danh sách lượt chạy phải cùng độ dài")
+
+    def _count(episodes: list[dict], key: str) -> int:
+        return int(sum(1 for e in episodes if bool(e.get(key, False))))
+
+    replay_total = _count(replay_episodes, "collided")
+    replay_rear = _count(replay_episodes, "rear_collision")
+    reactive_total = _count(reactive_episodes, "collided")
+    reactive_rear = _count(reactive_episodes, "rear_collision")
+    return {
+        "n_episodes": int(len(replay_episodes) + len(reactive_episodes)),
+        "replay_total_collisions": replay_total,
+        "replay_rear_collisions": replay_rear,
+        "reactive_total_collisions": reactive_total,
+        "reactive_rear_collisions": reactive_rear,
+        "false_rear_collisions_removed": int(replay_rear - reactive_rear),
+    }
 
 
 def find_failure_boundary(
@@ -75,4 +117,31 @@ def find_failure_boundary(
         - "crash_rate"     : tỷ lệ ô va chạm trên toàn lưới
         - "critical_gaps"  : list[float] dài len(delays_ms) chứa `gap_crit` ứng với từng mức trễ
     """
-    raise NotImplementedError("TODO CP3: find_failure_boundary")
+    gaps = np.asarray(gaps_grid, dtype=float).ravel()
+    delays = np.asarray(delays_ms, dtype=float).ravel()
+    crash_matrix = np.zeros((len(delays), len(gaps)), dtype=float)
+    critical_gaps: list[float] = []
+
+    for i, d_ms in enumerate(delays):
+        for j, g in enumerate(gaps):
+            episode = run_episode_fn(
+                planner,
+                {"v_init": 1.85, "t_cut": 2.0, "gap_cut": float(g), "v_lead": 0.05},
+                extra_delay_s=float(d_ms) / 1000.0,
+            )
+            crash_matrix[i, j] = 1.0 if bool(episode.get("collided", False)) else 0.0
+        # gap_crit: khoảng hở NHỎ NHẤT sao cho toàn bộ ô >= g đều an toàn.
+        row = crash_matrix[i]
+        crit = float("inf")
+        for j in range(len(gaps)):
+            if np.all(row[j:] == 0.0):
+                crit = float(gaps[j])
+                break
+        critical_gaps.append(crit)
+
+    crash_rate = float(np.mean(crash_matrix)) if crash_matrix.size else 0.0
+    return {
+        "crash_matrix": crash_matrix,
+        "crash_rate": crash_rate,
+        "critical_gaps": critical_gaps,
+    }

@@ -1,0 +1,10 @@
+# Phản tư và khai báo sử dụng AI · Lab Day 28 (Buổi 13)
+
+## 1. Khai báo sử dụng công cụ AI
+
+- Công cụ đã dùng (ghi `Không sử dụng` nếu tự làm hoàn toàn): Claude (Claude Code — Claude Opus 5).
+- Mục đích sử dụng: hỗ trợ đọc hiểu tài liệu lab và đề bài, hỗ trợ viết mã cài đặt các hàm, chạy pipeline và tự kiểm tra bằng `run.py check` / `evaluate.py`, và tham khảo khi điền báo cáo. 
+
+## 2. Kiểm chứng độc lập
+
+- Nêu ít nhất một kết quả hoặc quy tắc cổng bạn đã tự kiểm chứng bằng số đo / kiểm thử đơn vị (nếu AI từng gợi ý sai, nêu rõ chỗ sai và cách phát hiện): (1) Quy tắc `3/N` — tự tính tay `1 − 0,05^(1/30) = 0,0950…` và đối chiếu với đầu ra `results/cp4_diagnosis.json` (`zero_crash_30_runs_pmax_95 = 0.095034`) khớp đến 6 chữ số thập phân; đây cũng là phép kiểm chứng rằng sửa lỗi `B3` đúng công thức nhị thức chính xác thay vì xấp xỉ `3/30 = 0,10`. (2) Khoảng Wilson 50/50 — tính tay: denom = 1 + 1,96²/50 = 1,0768; center = (1 + 1,96²/100)/1,0768 = 0,9765; half = (1,96/1,0768)·√(0 + 1,96²/10000) = 0,0379; khoảng [0,9386… Clamp về 0,9289 sau công thức đầy đủ với p̂ = 1: p̂(1−p̂) = 0 nên half = (z/denom)·(z/(2N)) = 1,96²/(2·50·1,0768) = 0,0356 → [0,9289, 1,0000] — khớp đầu ra `wilson_interval(50, 50)` = [0,9289, 1,0000] và khớp Slide 46. (3) Lá chắn an toàn — sau khi `tune_safety_shield` trả `(1,1; 1,6)`, tôi tự chạy lại 36 kịch bản held-out bằng `sim.run_episode` với đúng cặp tham số đó và đếm tay: 0/36 va chạm, điểm vòng kín trung bình 1,00 — khớp `safety_shield_heldout_eval` trong `results/cp5_release_gate.json`. (4) Lỗi AI từng gợi ý sai và cách phát hiện: phiên bản đầu của `safe_policy_action` cho phép phanh sâu quá ngưỡng khi `req > 1,9` m/s², sinh 5 lượt `hard_brake` trên P2 (thiếu 0,07 điểm thử thách mở); phát hiện bằng cách in ra từng lượt có điểm < 0,99 (không tin nhận xét tổng của công cụ chấm), truy vết từng bước mô phỏng thấy lệnh −2,12 m/s² thực thi ở t = 2,90 s, rồi sửa thành kẹp gia tốc thực thi ở 1,94 m/s² (dưới ngưỡng −1,95) và chỉ vượt ngưỡng khi `req > 2,2` — sau sửa, 0 hard brake, 0 va chạm trên cả P1 lẫn P2 (frac = 1,0000).

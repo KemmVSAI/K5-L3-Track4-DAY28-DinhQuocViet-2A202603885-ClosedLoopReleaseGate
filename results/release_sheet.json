@@ -1,0 +1,45 @@
+{
+  "mshv": "2A202603885",
+  "stage_1_replay": {
+    "regressed_slices": [
+      "day_occluded"
+    ],
+    "v2_frame_drop_rate": 0.15
+  },
+  "stage_2_open_vs_closed": {
+    "open_loop_ranking": [
+      "EgoMLP",
+      "ConstVel",
+      "SafeRule",
+      "PercMLP_plus",
+      "PercMLP"
+    ],
+    "closed_loop_ranking": [
+      "PercMLP_plus",
+      "SafeRule",
+      "EgoMLP",
+      "PercMLP",
+      "ConstVel"
+    ],
+    "open_loop_winner": "EgoMLP",
+    "closed_loop_winner": "PercMLP_plus",
+    "winner_reversed": true,
+    "spearman_goodness_corr": -0.2
+  },
+  "stage_4_5_scenarios_reactive": {
+    "PercMLP_grid_crash": 1.0,
+    "PercMLP_plus_grid_crash": 0.0
+  },
+  "stage_7_bottleneck": "perception",
+  "final_release_decision": {
+    "selected_candidate": "v2_staged_patch",
+    "action": "PROMOTE",
+    "promoted_candidates": [
+      "v2_staged_patch"
+    ],
+    "blocked_candidates": [
+      "v2_dagger_only",
+      "v2_monolith"
+    ]
+  }
+}

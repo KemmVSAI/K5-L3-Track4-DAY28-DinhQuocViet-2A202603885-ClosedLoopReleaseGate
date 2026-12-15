@@ -1,0 +1,44 @@
+{
+  "agent_mode_comparison": {
+    "n_episodes": 120,
+    "replay_total_collisions": 59,
+    "replay_rear_collisions": 59,
+    "reactive_total_collisions": 0,
+    "reactive_rear_collisions": 0,
+    "false_rear_collisions_removed": 59
+  },
+  "safe_rule_p10_min_ttc_s": 1.549762,
+  "operating_domain_coverage": {
+    "total_cells": 20,
+    "covered_cells": 9,
+    "empty_cells": 11,
+    "coverage_ratio": 0.45
+  },
+  "failure_boundary": {
+    "delays_ms": [
+      0.0,
+      75.0,
+      150.0,
+      225.0,
+      300.0
+    ],
+    "PercMLP_critical_gaps_m": [
+      1000000000.0,
+      1000000000.0,
+      1000000000.0,
+      1000000000.0,
+      1000000000.0
+    ],
+    "PercMLP_plus_critical_gaps_m": [
+      1.4,
+      1.4,
+      1.4,
+      1.4,
+      1.4
+    ]
+  },
+  "cutin_grid_crash_rate": {
+    "PercMLP": 1.0,
+    "PercMLP_plus": 0.0
+  }
+}
